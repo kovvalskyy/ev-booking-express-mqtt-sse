@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastCharging Gdańsk - Konsola Live</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>FastCharging Gdańsk - Konsola Live</h1>
+    <div id="authInfo"></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Status połączenia</h2>
+      <p id="connStatus">Łączenie...</p>
+      <button id="clearBtn" class="secondary">Wyczyść logi</button>
+      <a href="/" style="margin-left: 8px;">Powrót do aplikacji</a>
+    </section>
+
+    <section class="card">
+      <h2>Zdarzenia SSE (aplikacja)</h2>
+      <div id="sseLog"></div>
+    </section>
+
+    <section class="card">
+      <h2>Zdarzenia MQTT (broker)</h2>
+      <div id="mqttLog"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/live.js"></script>
+</body>
+</html>
