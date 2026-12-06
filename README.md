@@ -1,28 +1,30 @@
 # FastCharging Gdańsk
 
-System rezerwacji pięciu ładowarek samochodów elektrycznych. Użytkownik rezerwuje termin i zarządza własnymi rezerwacjami, a administrator obsługuje konta, rezerwacje i statusy ładowarek.
+[Polski](README.pl.md)
 
-![Panel ładowarek i formularz rezerwacji z aktywnym oraz anulowanym terminem](docs/screenshots/reservation-confirmed.png)
+A booking system for five electric vehicle chargers. Users reserve time slots and manage their bookings, while administrators manage accounts, reservations, and charger status.
 
-## Co robi aplikacja
+![Charger dashboard and booking form with active and cancelled reservations](docs/screenshots/reservation-confirmed.png)
 
-- Rejestruje i loguje użytkowników oraz rozdziela dostęp według ról `user` i `admin`.
-- Pozwala rezerwować ładowarkę z wyprzedzeniem na 30–180 minut w obrębie jednego dnia UTC. SQLite blokuje nakładające się aktywne rezerwacje tej samej ładowarki oraz więcej niż jedną aktywną rezerwację użytkownika w tym dniu.
-- Pozwala anulować rezerwację. Zadanie cykliczne co 30 sekund oznacza zakończone rezerwacje jako `finished`.
-- Pokazuje zmiany w widoku na żywo i publikuje zdarzenia rezerwacji oraz zmian stanu ładowarek przez MQTT.
+## Features
 
-## Technologie
+- Supports user registration and sign-in, with separate access for the `user` and `admin` roles.
+- Accepts future bookings of 30–180 minutes within a single UTC day. SQLite prevents overlapping active bookings for a charger and limits users to one active booking per UTC day.
+- Supports booking cancellation. A scheduled task marks expired bookings as `finished` every 30 seconds.
+- Streams changes to a live dashboard and publishes booking events and charger status changes over MQTT.
 
-- **Node.js i Express** obsługują REST API i serwują interfejs HTML/CSS/JavaScript.
-- **SQLite**, obsługiwany przez moduł `node:sqlite`, przechowuje użytkowników, ładowarki i rezerwacje.
-- **JWT w ciasteczku HTTP-only** utrzymuje sesję użytkownika.
-- **SSE** przesyła aktualizacje do przeglądarki, a **MQTT** przekazuje zdarzenia przez broker.
+## Technology
 
-## Uruchomienie lokalne
+- **Node.js and Express** serve the REST API and the HTML, CSS, and JavaScript frontend.
+- **SQLite**, accessed through `node:sqlite`, stores users, chargers, and bookings.
+- **JWT in an HttpOnly cookie** keeps users signed in.
+- **SSE** delivers live updates to the browser. **MQTT** publishes events through a broker.
 
-Potrzebujesz Node.js 24.15.0 lub nowszego i npm. Aby skorzystać z MQTT, potrzebujesz także brokera, np. Mosquitto.
+## Run locally
 
-W PowerShellu, w katalogu projektu, uruchom:
+You need Node.js 24.15.0 or later and npm. MQTT additionally requires a broker such as Mosquitto.
+
+Run these commands in PowerShell from the project directory.
 
 ```powershell
 npm.cmd ci
@@ -30,34 +32,34 @@ Copy-Item .env.example .env
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Wpisz wygenerowany ciąg jako `JWT_SECRET` w `.env`. Jeśli chcesz korzystać z MQTT, uruchom `mosquitto -v` w osobnym terminalu albo ustaw `MQTT_URL` na adres działającego brokera.
+Set `JWT_SECRET` in `.env` to the generated value. To use MQTT, run `mosquitto -v` in a separate terminal or point `MQTT_URL` to a running broker.
 
 ```powershell
 npm.cmd start
 ```
 
-Otwórz [aplikację](http://localhost:3443/) i [podgląd zdarzeń](http://localhost:3443/live.html). Przy konfiguracji TLS użyj odpowiednich adresów `https://`.
+Open the application and live event dashboard. Use the corresponding HTTPS addresses if TLS is configured. [Application](http://localhost:3443/) · [Live events](http://localhost:3443/live.html)
 
-## Scenariusz demo
+## Demo
 
-1. Zarejestruj konto i zaloguj się.
-2. W sekcji **Nowa rezerwacja** wybierz dostępną ładowarkę i przyszły termin. Zarezerwuj ją na 30 minut w obrębie jednego dnia UTC.
-3. Sprawdź wpis w **Moich rezerwacjach** i zdarzenie w otwartym podglądzie na żywo.
-4. Kliknij **Anuluj**. Sprawdź zmianę statusu i ponownie zarezerwuj ten sam termin.
-5. Jeśli skonfigurowano konto administratora, zaloguj się na nie i sprawdź listę wszystkich rezerwacji oraz zarządzanie statusem ładowarki.
+1. Register an account and sign in.
+2. In **Nowa rezerwacja** (New booking), select an available charger and book a future 30-minute slot within one UTC day.
+3. Check **Moje rezerwacje** (My bookings) and look for the event in the live dashboard.
+4. Click **Anuluj** (Cancel), check the updated status, and book the same slot again.
+5. If an administrator account has been configured, sign in with it to view all bookings and manage charger status.
 
-![Konsola SSE ze zdarzeniami utworzenia i anulowania rezerwacji](docs/screenshots/reservation-events.png)
+![SSE dashboard showing booking creation and cancellation events](docs/screenshots/reservation-events.png)
 
-## Dodatkowa konfiguracja
+## Configuration
 
-| Ustawienie | Zastosowanie |
+| Setting | Purpose |
 | --- | --- |
-| `JWT_SECRET` | Własny klucz podpisywania JWT. Wymagane jest co najmniej 32 bajty. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Opcjonalne dane do utworzenia administratora. Ustaw obie wartości. Hasło musi mieć co najmniej 8 znaków i maksymalnie 72 bajty. |
-| `HTTPS_PORT` | Port serwera HTTP lub HTTPS. Domyślnie `3443`. |
-| `MQTT_URL` | Adres brokera. Domyślnie `mqtt://127.0.0.1:1883`. REST i SSE działają także bez połączenia z brokerem. |
-| `TLS_PFX_PASSPHRASE` | Hasło do pliku `certs/server.pfx`, jeśli jest wymagane. Obecność tego pliku włącza HTTPS. Bez niego serwer uruchamia się przez HTTP. |
+| `JWT_SECRET` | JWT signing secret of at least 32 bytes. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional administrator credentials. Set both values. The password must be at least 8 characters and at most 72 bytes. |
+| `HTTPS_PORT` | HTTP or HTTPS server port, set to `3443` by default. |
+| `MQTT_URL` | MQTT broker address, set to `mqtt://127.0.0.1:1883` by default. REST and SSE also work without a broker connection. |
+| `TLS_PFX_PASSPHRASE` | Optional passphrase for `certs/server.pfx`. The server uses HTTPS when that file is present and HTTP otherwise. |
 
-Dane administratora służą do utworzenia konta. Zmiana hasła w `.env` nie nadpisuje hasła już zapisanego w SQLite. Pliki z lokalną konfiguracją, bazą i certyfikatem pozostają poza repozytorium.
+The administrator credentials are used to create the account. Updating the password in `.env` leaves the password stored in SQLite unchanged. Local configuration, database files, and certificates are excluded from Git.
 
-Najważniejsze ścieżki to `/api/auth/*`, `/api/chargers`, `/api/reservations`, `/api/reservations/me` i `/api/admin/*`. Strumień SSE działa pod `GET /api/events`. Tematy MQTT to `station/chargers/{id}/status` i `station/reservations/events`.
+The main API paths are `/api/auth/*`, `/api/chargers`, `/api/reservations`, `/api/reservations/me`, and `/api/admin/*`. The SSE stream is at `GET /api/events`. The MQTT topics are `station/chargers/{id}/status` and `station/reservations/events`.
