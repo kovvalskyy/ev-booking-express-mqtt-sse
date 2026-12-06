@@ -6,6 +6,10 @@ System rezerwacji pięciu ładowarek samochodów elektrycznych. Użytkownik reze
 
 ![Panel ładowarek i formularz rezerwacji z aktywnym oraz anulowanym terminem](docs/screenshots/reservation-confirmed.png)
 
+## Kontekst i wkład
+
+Projekt uczelniany z protokołów sieciowych. Wkład autora obejmował API rezerwacji i reguły terminów w SQLite, kontrolę dostępu na podstawie ról, aktualizacje SSE oraz publikację zdarzeń przez MQTT.
+
 ## Co robi aplikacja
 
 - Rejestruje i loguje użytkowników oraz rozdziela dostęp według ról `user` i `admin`.
@@ -49,6 +53,16 @@ Otwórz [aplikację](http://localhost:3443/) i [podgląd zdarzeń](http://localh
 5. Jeśli skonfigurowano konto administratora, zaloguj się na nie i sprawdź listę wszystkich rezerwacji oraz zarządzanie statusem ładowarki.
 
 ![Konsola SSE ze zdarzeniami utworzenia i anulowania rezerwacji](docs/screenshots/reservation-events.png)
+
+## Testy
+
+Zainstaluj zależności poleceniem `npm.cmd ci` i uruchom testy integracyjne API rezerwacji.
+
+```powershell
+npm.cmd test
+```
+
+Testy startują API na osobnym porcie lokalnym z odizolowaną bazą SQLite. Sprawdzają równoczesne nakładające się rezerwacje, limit dzienny UTC i anulowanie, dostęp według ról oraz dostęp do własnych rezerwacji.
 
 ## Dodatkowa konfiguracja
 

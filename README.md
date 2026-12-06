@@ -6,6 +6,10 @@ A booking system for five electric vehicle chargers. Users reserve time slots an
 
 ![Charger dashboard and booking form with active and cancelled reservations](docs/screenshots/reservation-confirmed.png)
 
+## Context and contribution
+
+University coursework project on web protocols. The author implemented the booking API and its SQLite scheduling rules, role-based access, live SSE updates, and MQTT event publishing.
+
 ## Features
 
 - Supports user registration and sign-in, with separate access for the `user` and `admin` roles.
@@ -49,6 +53,16 @@ Open the application and live event dashboard. Use the corresponding HTTPS addre
 5. If an administrator account has been configured, sign in with it to view all bookings and manage charger status.
 
 ![SSE dashboard showing booking creation and cancellation events](docs/screenshots/reservation-events.png)
+
+## Tests
+
+Install dependencies with `npm.cmd ci` and run the booking API integration tests.
+
+```powershell
+npm.cmd test
+```
+
+The tests start the API on a temporary local port with an isolated SQLite database. They cover simultaneous overlapping bookings, the daily UTC limit and cancellation, role-based access, and booking ownership.
 
 ## Configuration
 
